@@ -1,0 +1,21 @@
+A. Akurasi berdasarkan ukuran objek (benar / 6 rotasi)
+   r = jari-jari lingkaran luar (px); sisi kotak = 1.6 r
+      r  lingkaran   segitiga      kotak    bintang   segilima
+      3        0/6        0/6        0/6        0/6        0/6
+      4        0/6        0/6        6/6        0/6        6/6
+      5        6/6        4/6        6/6        5/6        6/6
+      6        6/6        6/6        6/6        6/6        4/6
+      8        6/6        6/6        6/6        6/6        4/6
+     10        6/6        6/6        6/6        6/6        6/6
+     12        6/6        6/6        6/6        6/6        6/6
+     15        6/6        6/6        6/6        6/6        6/6
+     20        6/6        6/6        6/6        6/6        6/6
+   (sel kosong 0/6 dapat berarti objek terbuang oleh filter luas minimum 30 px)
+
+B. Kasus di luar asumsi (lihat output/kasus_khusus_hasil.png)
+   Isi gambar: segienam (di luar 5 kelas); elips 2:1 (di luar 5 kelas); dua lingkaran bersentuhan; segitiga sangat tumpul (~160 derajat)
+   Jumlah objek terdeteksi: 4 (seharusnya 5 bentuk fisik)
+   1. tidak dikenal  V=6   S=0.99 C=0.82 AR=1.01
+   2. tidak dikenal  V=8   S=0.99 C=0.76 AR=1.99
+   3. tidak dikenal  V=9   S=0.87 C=0.50 AR=2.22
+   4. segitiga       V=3   S=0.95 C=0.13 AR=9.69

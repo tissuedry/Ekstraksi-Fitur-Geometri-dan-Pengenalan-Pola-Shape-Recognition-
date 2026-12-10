@@ -1,0 +1,90 @@
+{
+  "contoh_01_campuran.png": {
+    "keterangan": "Campuran 8 objek: segitiga sama kaki dan sembarang, persegi dan persegi panjang miring, dua lingkaran beda ukuran.",
+    "jumlah": {
+      "lingkaran": 2,
+      "segitiga": 2,
+      "kotak": 2,
+      "bintang": 1,
+      "segilima": 1,
+      "tidak dikenal": 0
+    }
+  },
+  "contoh_02_latar_putih.png": {
+    "keterangan": "Latar PUTIH, objek hitam (kebalikan asumsi soal). Di aplikasi warnanya dibalik otomatis; di main.py hasilnya akan salah.",
+    "jumlah": {
+      "lingkaran": 1,
+      "segitiga": 1,
+      "kotak": 1,
+      "bintang": 1,
+      "segilima": 1,
+      "tidak dikenal": 0
+    }
+  },
+  "contoh_03_gaya_tangan.png": {
+    "keterangan": "Meniru gambar tangan (MS Paint): sisi tidak lurus sempurna, lingkaran sedikit penyok.",
+    "jumlah": {
+      "lingkaran": 1,
+      "segitiga": 1,
+      "kotak": 1,
+      "bintang": 1,
+      "segilima": 1,
+      "tidak dikenal": 0
+    }
+  },
+  "contoh_04_banyak_kecil.png": {
+    "keterangan": "20 objek kecil (r 14-29 px) dengan rotasi acak, masing-masing kelas 4 buah.",
+    "jumlah": {
+      "lingkaran": 4,
+      "segitiga": 4,
+      "kotak": 4,
+      "bintang": 4,
+      "segilima": 4,
+      "tidak dikenal": 0
+    }
+  },
+  "contoh_05_penolakan.png": {
+    "keterangan": "Uji penolakan: segienam, elips, dan bentuk L bukan kelas program dan harus dilaporkan tidak dikenal. Lingkaran dan segitiga tetap dihitung.",
+    "jumlah": {
+      "lingkaran": 1,
+      "segitiga": 1,
+      "kotak": 0,
+      "bintang": 0,
+      "segilima": 0,
+      "tidak dikenal": 3
+    }
+  },
+  "contoh_06_noise_jpg.jpg": {
+    "keterangan": "contoh_01 + noise garam-merica 0,8% + JPG kualitas 30. Bintik noise harus dibuang oleh filter luas minimum.",
+    "jumlah": {
+      "lingkaran": 2,
+      "segitiga": 2,
+      "kotak": 2,
+      "bintang": 1,
+      "segilima": 1,
+      "tidak dikenal": 0
+    }
+  },
+  "contoh_07_kosong.png": {
+    "keterangan": "Gambar kosong: semua hitungan harus 0.",
+    "jumlah": {
+      "lingkaran": 0,
+      "segitiga": 0,
+      "kotak": 0,
+      "bintang": 0,
+      "segilima": 0,
+      "tidak dikenal": 0
+    }
+  },
+  "contoh_08_bersentuhan.png": {
+    "keterangan": "SENGAJA GAGAL (di luar asumsi soal): dua lingkaran menempel dan dua persegi menempel. Persegi yang menempel menyatu menjadi satu persegi panjang.",
+    "jumlah": {
+      "lingkaran": 2,
+      "segitiga": 0,
+      "kotak": 2,
+      "bintang": 0,
+      "segilima": 0,
+      "tidak dikenal": 0
+    }
+  }
+}

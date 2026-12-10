@@ -1,0 +1,44 @@
+{
+  "uji_01.png": {
+    "lingkaran": 1,
+    "segitiga": 1,
+    "kotak": 1,
+    "bintang": 1,
+    "segilima": 1
+  },
+  "uji_02.png": {
+    "lingkaran": 0,
+    "segitiga": 3,
+    "kotak": 2,
+    "bintang": 0,
+    "segilima": 0
+  },
+  "uji_03.png": {
+    "lingkaran": 1,
+    "segitiga": 1,
+    "kotak": 2,
+    "bintang": 1,
+    "segilima": 1
+  },
+  "uji_04.png": {
+    "lingkaran": 3,
+    "segitiga": 2,
+    "kotak": 3,
+    "bintang": 2,
+    "segilima": 2
+  },
+  "uji_05.png": {
+    "lingkaran": 0,
+    "segitiga": 0,
+    "kotak": 0,
+    "bintang": 1,
+    "segilima": 0
+  },
+  "uji_06.jpg": {
+    "lingkaran": 1,
+    "segitiga": 1,
+    "kotak": 2,
+    "bintang": 1,
+    "segilima": 1
+  }
+}
