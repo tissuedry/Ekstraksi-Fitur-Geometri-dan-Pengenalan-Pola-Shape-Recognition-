@@ -71,7 +71,7 @@ def panel_parameter():
         berubah = [k for k in p if p[k] != PARAM_BAWAAN[k]]
         if berubah:
             st.warning(f"{len(berubah)} ambang berbeda dari nilai di kode. "
-                       "Hasil di README memakai nilai bawaan.")
+                       "Hasil di laporan memakai nilai bawaan.")
         else:
             st.success("Semua ambang sama dengan nilai di kode.")
     return p
