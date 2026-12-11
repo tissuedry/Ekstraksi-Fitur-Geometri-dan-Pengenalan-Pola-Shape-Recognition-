@@ -56,11 +56,10 @@ root/
 │
 ├── dataset/                Dataset uji mandiri
 │   ├── uji_01.png … uji_05.png
-│   ├── uji_06.jpg
 │   └── ground_truth.json   Kunci jawaban jumlah tiap bentuk per gambar
 │
 ├── contoh_uji/             Gambar uji coba tambahan (kondisi lebih sulit)
-│   ├── contoh_01 … contoh_08
+│   ├── contoh_01, 03, 04, 05 (.png)
 │   └── kunci_jawaban.json  Kunci jawaban + keterangan tiap gambar
 │
 └── output/                 Dibuat otomatis saat program dijalankan
@@ -111,15 +110,10 @@ root/
 streamlit run app.py
 ```
 
-Browser akan terbuka di `http://localhost:8501`. Isi aplikasi:
-
-| Tab | Fungsi |
-|---|---|
-| **Uji gambar** | Pilih gambar dataset, gambar dari `contoh_uji/`, atau unggah gambar sendiri. Ditampilkan citra input, hasil binarisasi, overlay, jumlah tiap bentuk, tabel fitur, dan alasan klasifikasi tiap objek (aturan mana yang terpenuhi). Gambar berlatar putih dibalik warnanya secara otomatis |
-| **Buat bentuk** | Buat satu bentuk dan atur ukuran, rotasi, rasio, noise, dan kualitas JPG. Langsung terlihat benar atau salah |
-| **Evaluasi dataset** | Sama dengan `python evaluate.py` |
-| **Uji batas** | Sama dengan `python uji_batas.py` |
-| **Cara kerja** | Alur sistem dan aturan klasifikasi dengan ambang yang sedang aktif |
+Browser akan terbuka di `http://localhost:8501`. Pilih gambar contoh (isi `dataset/` dan
+`contoh_uji/` dalam satu daftar) atau unggah gambar sendiri. Ditampilkan citra input, hasil binarisasi, overlay, jumlah tiap bentuk,
+tabel fitur, dan alasan klasifikasi tiap objek (aturan mana yang terpenuhi). Gambar berlatar putih
+dibalik warnanya secara otomatis.
 
 Semua ambang di bagian 7 bisa diubah lewat slider di panel kiri dan hasilnya langsung dihitung ulang,
 tanpa mengubah kode. Tombol **Kembalikan nilai bawaan** mengembalikan nilai dari kode.
@@ -287,7 +281,6 @@ Dibuat dengan `generate_dataset.py`. Skrip tersebut juga memeriksa bahwa tidak a
 | `uji_03.png` | 6 objek dengan rotasi berbeda | Ketahanan terhadap rotasi |
 | `uji_04.png` | 12 objek: besar, kecil (r 13–18 px), sangat kecil (r 6–8 px) | Variasi ukuran |
 | `uji_05.png` | 1 bintang | Kasus satu objek |
-| `uji_06.jpg` | Salinan `uji_03` dalam JPG kualitas 25 | Ketahanan terhadap artefak kompresi lossy |
 
 ### 5.2 Hasil evaluasi (`python evaluate.py`)
 
@@ -299,11 +292,10 @@ uji_02.png       0/0     3/3     2/2     0/0     0/0         0  SESUAI
 uji_03.png       1/1     1/1     2/2     1/1     1/1         0  SESUAI
 uji_04.png       3/3     2/2     3/3     2/2     2/2         0  SESUAI
 uji_05.png       0/0     0/0     0/0     1/1     0/0         0  SESUAI
-uji_06.jpg       1/1     1/1     2/2     1/1     1/1         0  SESUAI
 
 Format sel: terdeteksi/seharusnya
-Gambar dengan hasil sesuai : 6/6
-Objek terhitung benar      : 35/35 (100.0%)
+Gambar dengan hasil sesuai : 5/5
+Objek terhitung benar      : 29/29 (100.0%)
 ```
 
 Gambar overlay tiap hasil tersimpan di `output/uji_XX_hasil.png` dan bisa dipakai sebagai screenshot laporan.
@@ -311,18 +303,14 @@ Gambar overlay tiap hasil tersimpan di `output/uji_XX_hasil.png` dan bisa dipaka
 ### 5.3 Gambar uji coba tambahan (`contoh_uji/`)
 
 Dibuat dengan `buat_contoh_uji.py` untuk kondisi yang lebih sulit. Dapat dicoba di aplikasi Streamlit
-(tab *Uji gambar* → *Contoh uji coba*); hasilnya langsung dibandingkan dengan `kunci_jawaban.json`.
+(daftar *Pilih gambar contoh*).
 
 | Gambar | Yang diuji | Hasil |
 |---|---|---|
 | `contoh_01_campuran.png` | 8 objek; segitiga sama kaki dan sembarang, kotak miring | Sesuai |
-| `contoh_02_latar_putih.png` | Latar putih (di luar asumsi soal); dibalik otomatis di aplikasi | Sesuai |
 | `contoh_03_gaya_tangan.png` | Sisi tidak lurus, meniru gambar MS Paint | Sesuai |
 | `contoh_04_banyak_kecil.png` | 20 objek kecil (r 14–29 px), rotasi acak | Sesuai |
 | `contoh_05_penolakan.png` | Segienam, elips, bentuk L harus *tidak dikenal* | Sesuai |
-| `contoh_06_noise_jpg.jpg` | Noise garam-merica + JPG kualitas 30 | Sesuai |
-| `contoh_07_kosong.png` | Gambar kosong | Sesuai |
-| `contoh_08_bersentuhan.png` | Objek menempel (di luar asumsi soal) | **Gagal** (sengaja; lihat 6.3 nomor 2) |
 
 ---
 
@@ -355,14 +343,12 @@ Setiap bentuk diuji pada 6 sudut rotasi per ukuran (r = jari-jari lingkaran luar
 
 ### 6.2 Kasus di luar asumsi
 
-Gambar `output/kasus_khusus_input.png` berisi segienam, elips 2:1, dua lingkaran bersentuhan,
-dan segitiga sangat tumpul (sudut ±160°):
+Gambar `output/kasus_khusus_input.png` berisi segienam, elips 2:1, dan segitiga sangat tumpul (sudut ±160°):
 
 | Objek | Hasil | Penjelasan |
 |---|---|---|
 | Segienam | tidak dikenal | V = 6, tidak masuk aturan mana pun (benar, karena di luar 5 kelas) |
 | Elips 2:1 | tidak dikenal | AR = 1,99, ditolak syarat AR < 1,20 (benar) |
-| Dua lingkaran bersentuhan | **1 objek, tidak dikenal** | **Gagal.** Piksel keduanya terhubung sehingga dianggap satu region. Jumlah objek berkurang satu |
 | Segitiga sangat tumpul | segitiga | Benar. Sudut 160° masih dipertahankan oleh `approxPolyDP` |
 
 ### 6.3 Ringkasan keterbatasan

@@ -1,8 +1,8 @@
 """Membuat gambar uji coba tambahan di folder contoh_uji/ beserta kunci jawabannya.
 
 Berbeda dari dataset/ (dipakai untuk evaluasi utama), gambar di sini menguji
-kondisi yang lebih sulit: latar putih, gaya gambar tangan, banyak objek kecil,
-bentuk di luar 5 kelas, JPG + noise, gambar kosong, dan objek bersentuhan.
+kondisi yang lebih sulit: gaya gambar tangan, banyak objek kecil, dan bentuk di luar
+5 kelas. Semua gambar mengikuti soal A.1: PNG, latar 0, objek 255, tidak bersentuhan.
 
 Jalankan:
     python buat_contoh_uji.py
@@ -68,18 +68,6 @@ def contoh_01():
                       lingkaran=2, segitiga=2, kotak=2, bintang=1, segilima=1)
 
 
-def contoh_02():
-    img = np.full((460, 820), 255, np.uint8)
-    cv2.circle(img, (120, 130), 80, 0, -1)
-    isi(img, poligon_beraturan(410, 150, 95, 3), 0)
-    isi(img, persegi_panjang(690, 130, 150, 110), 0)
-    isi(img, bintang(250, 330, 105, 0), 0)
-    isi(img, poligon_beraturan(560, 330, 95, 5), 0)
-    return img, kunci("Latar PUTIH, objek hitam (kebalikan asumsi soal). Di aplikasi warnanya "
-                      "dibalik otomatis; di main.py hasilnya akan salah.",
-                      lingkaran=1, segitiga=1, kotak=1, bintang=1, segilima=1)
-
-
 def contoh_03():
     rng = np.random.default_rng(3)
     img = np.zeros((480, 880), np.uint8)
@@ -128,43 +116,11 @@ def contoh_05():
                       lingkaran=1, segitiga=1, tidak_dikenal=3)
 
 
-def contoh_06():
-    img, info = contoh_01()
-    rng = np.random.default_rng(6)
-    acak = rng.random(img.shape)
-    img[acak < 0.004] = 0
-    img[acak > 0.996] = 255
-    data = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 30])[1]
-    img = cv2.imdecode(data, cv2.IMREAD_GRAYSCALE)
-    info["keterangan"] = ("contoh_01 + noise garam-merica 0,8% + JPG kualitas 30. "
-                          "Bintik noise harus dibuang oleh filter luas minimum.")
-    return img, info
-
-
-def contoh_07():
-    return np.zeros((300, 500), np.uint8), kunci("Gambar kosong: semua hitungan harus 0.")
-
-
-def contoh_08():
-    img = np.zeros((360, 820), np.uint8)
-    cv2.circle(img, (120, 180), 80, 255, -1)
-    cv2.circle(img, (279, 180), 80, 255, -1)                             # menempel
-    isi(img, persegi_panjang(520, 180, 120, 120))
-    isi(img, persegi_panjang(639, 180, 120, 120))                        # menempel
-    return img, kunci("SENGAJA GAGAL (di luar asumsi soal): dua lingkaran menempel dan dua persegi "
-                      "menempel. Persegi yang menempel menyatu menjadi satu persegi panjang.",
-                      lingkaran=2, kotak=2)
-
-
 CONTOH = {
     "contoh_01_campuran.png": contoh_01,
-    "contoh_02_latar_putih.png": contoh_02,
     "contoh_03_gaya_tangan.png": contoh_03,
     "contoh_04_banyak_kecil.png": contoh_04,
     "contoh_05_penolakan.png": contoh_05,
-    "contoh_06_noise_jpg.jpg": contoh_06,
-    "contoh_07_kosong.png": contoh_07,
-    "contoh_08_bersentuhan.png": contoh_08,
 }
 
 

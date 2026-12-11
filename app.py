@@ -3,32 +3,24 @@
 Jalankan:
     streamlit run app.py
 
-Isi:
-- Uji gambar       : gambar dataset, contoh_uji, atau unggahan sendiri, lengkap dengan alasan
-                     klasifikasi.
-- Buat bentuk      : satu bentuk sintetis dengan ukuran, rotasi, noise, dan JPG yang bisa diatur.
-- Evaluasi dataset : perbandingan dengan kunci jawaban (sama seperti evaluate.py).
-- Uji batas        : akurasi per ukuran dan kasus di luar asumsi (sama seperti uji_batas.py).
-- Cara kerja       : alur dan aturan klasifikasi dengan ambang yang sedang aktif.
+Pilih gambar contoh (dataset/ dan contoh_uji/) atau unggah gambar sendiri. Hasilnya ditampilkan
+lengkap dengan nilai fitur dan alasan klasifikasi setiap objek.
 
 Semua ambang bisa diubah di panel kiri tanpa mengubah kode. Nilai bawaannya
 adalah konstanta di shape_detector/*.py.
 """
 
-import json
 from pathlib import Path
 
 import cv2
 import numpy as np
 import streamlit as st
 
-from generate_dataset import bintang, persegi_panjang, poligon_beraturan
 from shape_detector import KELAS, format_output
 from shape_detector.classifier import TIDAK_DIKENAL
 from shape_detector.detector import PARAM_BAWAAN, deteksi_array
 from shape_detector.preprocess import baca_citra, binarisasi
 from shape_detector.visualize import gambar_overlay
-from uji_batas import ROTASI, UKURAN, gambar_kasus_khusus, gambar_satu, isi_poligon
 
 FOLDER_PROYEK = Path(__file__).resolve().parent
 FOLDER_DATASET = FOLDER_PROYEK / "dataset"
@@ -70,7 +62,7 @@ def panel_parameter():
 
     with st.sidebar:
         st.header("Parameter ambang")
-        st.caption("Setiap perubahan langsung dihitung ulang di semua tab.")
+        st.caption("Setiap perubahan langsung dihitung ulang.")
         for kunci, label, lo, hi, langkah, bantuan in SLIDER:
             st.slider(label, lo, hi, step=langkah, help=bantuan, key=f"p_{kunci}")
         st.button("Kembalikan nilai bawaan", on_click=kembalikan_bawaan, width="stretch")
@@ -145,7 +137,7 @@ def ke_png(citra):
     return cv2.imencode(".png", citra)[1].tobytes()
 
 
-def tampilkan_hasil(citra_gray, p, kunci=None, nama_unduh="hasil.png"):
+def tampilkan_hasil(citra_gray, p, nama_unduh="hasil.png"):
     """Menjalankan deteksi dan menampilkan semua hasilnya."""
     biner = binarisasi(citra_gray, p["ambang_biner"])
     hasil, jumlah = deteksi_array(citra_gray, p)
@@ -167,14 +159,6 @@ def tampilkan_hasil(citra_gray, p, kunci=None, nama_unduh="hasil.png"):
     kolom = st.columns(len(SEMUA_KELAS))
     for kol, k in zip(kolom, SEMUA_KELAS):
         kol.metric(k, jumlah[k], border=True)
-
-    if kunci is not None:
-        beda = [f"{k}: terdeteksi {jumlah[k]}, seharusnya {kunci.get(k, 0)}"
-                for k in SEMUA_KELAS if jumlah[k] != kunci.get(k, 0)]
-        if beda:
-            st.error("**TIDAK SESUAI** kunci jawaban\n\n- " + "\n- ".join(beda))
-        else:
-            st.success("**SESUAI** kunci jawaban: jumlah setiap bentuk cocok.")
 
     if not hasil:
         st.info("Tidak ada objek terdeteksi. Pastikan latar hitam dan objek putih, "
@@ -199,249 +183,63 @@ def tampilkan_hasil(citra_gray, p, kunci=None, nama_unduh="hasil.png"):
                        file_name=nama_unduh, mime="image/png")
 
 
-# ---------------------------------------------------------------- tab
+# ---------------------------------------------------------------- uji gambar
 
-def tab_uji_gambar(p):
-    sumber = st.radio("Sumber gambar",
-                      ["Gambar dataset", "Contoh uji coba", "Unggah gambar sendiri"],
-                      horizontal=True)
-
-    if sumber == "Contoh uji coba":
-        file_kunci = FOLDER_CONTOH / "kunci_jawaban.json"
-        if not file_kunci.exists():
-            st.warning("Folder contoh_uji belum ada. Jalankan `python buat_contoh_uji.py` dulu.")
-            return
-        kunci_semua = json.loads(file_kunci.read_text(encoding="utf-8"))
-        nama = st.selectbox("Pilih gambar", list(kunci_semua), key="pilih_contoh")
-        info = kunci_semua[nama]
-        st.caption(info["keterangan"])
-        citra = baca_citra(FOLDER_CONTOH / nama)
-        if float(np.median(citra)) > 127:
-            st.caption("Latar terang terdeteksi, warna dibalik otomatis.")
-            citra = 255 - citra
-        tampilkan_hasil(citra, p, info["jumlah"], f"{Path(nama).stem}_hasil.png")
-        return
-
-    if sumber == "Gambar dataset":
-        kunci_semua = json.loads((FOLDER_DATASET / "ground_truth.json").read_text(encoding="utf-8"))
-        daftar = sorted(x.name for x in FOLDER_DATASET.iterdir() if x.suffix.lower() in EKSTENSI)
-        nama = st.selectbox("Pilih gambar", daftar)
-        tampilkan_hasil(baca_citra(FOLDER_DATASET / nama), p, kunci_semua.get(nama),
-                        f"{Path(nama).stem}_hasil.png")
-        return
-
-    berkas = st.file_uploader("Gambar PNG / JPG / BMP (latar hitam, objek putih)",
-                              type=["png", "jpg", "jpeg", "bmp"])
-    if berkas is None:
-        st.info("Unggah gambar, misalnya buatan MS Paint. Gambar berlatar putih "
-                "akan dibalik warnanya secara otomatis.")
-        return
-
-    citra = cv2.imdecode(np.frombuffer(berkas.getvalue(), np.uint8), cv2.IMREAD_GRAYSCALE)
-    if citra is None:
-        st.error("File tidak bisa dibaca sebagai gambar.")
-        return
-
-    latar_terang = float(np.median(citra)) > 127
-    balik = st.checkbox("Balik warna (untuk gambar berlatar putih)", value=latar_terang,
-                        key=f"balik_{berkas.file_id}",
-                        help="Program mengasumsikan latar hitam dan objek putih.")
-    if latar_terang:
-        st.caption("Latar gambar terdeteksi terang, sehingga opsi balik warna diaktifkan otomatis.")
-    if balik:
-        citra = 255 - citra
-
-    kunci = None
-    if st.checkbox("Bandingkan dengan jumlah yang seharusnya"):
-        kolom = st.columns(len(KELAS))
-        kunci = {k: kol.number_input(k, min_value=0, step=1, key=f"gt_{k}")
-                 for kol, k in zip(kolom, KELAS)}
-
-    tampilkan_hasil(citra, p, kunci, f"{Path(berkas.name).stem}_hasil.png")
-
-
-BENTUK = {
-    # nama pilihan: kelas yang seharusnya terdeteksi
-    "lingkaran": "lingkaran",
-    "segitiga": "segitiga",
-    "kotak": "kotak",
-    "bintang": "bintang",
-    "segilima": "segilima",
-    "segienam (uji penolakan)": TIDAK_DIKENAL,
-    "elips (uji penolakan)": TIDAK_DIKENAL,
+# Keterangan singkat yang tampil di daftar pilihan gambar contoh.
+KETERANGAN = {
+    "uji_01.png": "satu dari setiap bentuk",
+    "uji_02.png": "variasi segitiga dan kotak",
+    "uji_03.png": "bentuk yang diputar",
+    "uji_04.png": "ukuran besar sampai sangat kecil",
+    "uji_05.png": "satu bintang",
+    "contoh_01_campuran.png": "campuran 8 objek",
+    "contoh_03_gaya_tangan.png": "mirip gambar tangan",
+    "contoh_04_banyak_kecil.png": "20 objek kecil",
+    "contoh_05_penolakan.png": "ada bentuk di luar 5 kelas",
 }
 
 
-def gambar_bentuk(bentuk, r, rotasi, rasio, rasio_dalam, ukuran=400):
-    img = np.zeros((ukuran, ukuran), dtype=np.uint8)
-    c = ukuran // 2
-    if bentuk == "lingkaran":
-        cv2.circle(img, (c, c), r, 255, -1)
-    elif bentuk == "segitiga":
-        isi_poligon(img, poligon_beraturan(c, c, r, 3, rotasi))
-    elif bentuk == "kotak":
-        isi_poligon(img, persegi_panjang(c, c, 1.6 * r, 1.6 * r / rasio, rotasi))
-    elif bentuk == "bintang":
-        isi_poligon(img, bintang(c, c, r, rotasi, rasio_dalam))
-    elif bentuk == "segilima":
-        isi_poligon(img, poligon_beraturan(c, c, r, 5, rotasi))
-    elif bentuk.startswith("segienam"):
-        isi_poligon(img, poligon_beraturan(c, c, r, 6, rotasi))
-    elif bentuk.startswith("elips"):
-        cv2.ellipse(img, (c, c), (r, max(1, round(r / rasio))), rotasi, 0, 360, 255, -1)
-    return img
+def daftar_contoh():
+    """Semua gambar contoh: {nama file: path}."""
+    return {path.name: path
+            for folder in (FOLDER_DATASET, FOLDER_CONTOH) if folder.exists()
+            for path in sorted(folder.iterdir()) if path.suffix.lower() in EKSTENSI}
 
 
-def tab_buat_bentuk(p):
-    st.caption("Buat satu bentuk lalu ubah ukuran, rotasi, noise, atau kompresi JPG "
-               "untuk melihat kapan program mulai salah.")
-    st.info("Soal A.2 meminta 4 bentuk wajib ditambah **minimal 1 bentuk tambahan** yang dipilih "
-            "secara konsisten. Program ini memilih **segilima** sebagai bentuk ke-5, sesuai format "
-            "output soal (`...; segilima=0`). Segienam dan elips tidak termasuk kelas program dan "
-            "disediakan hanya untuk menguji penolakan: hasil yang benar adalah *tidak dikenal*, "
-            "bukan dipaksa masuk ke kelas terdekat (misalnya segienam menjadi lingkaran).")
-    kiri, kanan = st.columns([1, 3])
-    with kiri:
-        bentuk = st.selectbox("Bentuk", list(BENTUK))
-        r = st.slider("Jari-jari lingkaran luar r (px)", 3, 150, 80,
-                      help="Uji batas menunjukkan r ≥ 10 px selalu benar.")
-        rotasi = st.slider("Rotasi (derajat)", 0, 359, 0)
-        rasio = 1.0
-        if bentuk == "kotak":
-            rasio = st.slider("Rasio lebar : tinggi", 1.0, 3.0, 1.0, 0.05, key="rasio_kotak",
-                              help=f"Di bawah {p['rasio_persegi']:.2f} dilabeli persegi.")
-        elif bentuk.startswith("elips"):
-            rasio = st.slider("Rasio lebar : tinggi", 1.3, 3.0, 2.0, 0.05, key="rasio_elips",
-                              help="Elips mendekati 1:1 adalah lingkaran, jadi dimulai dari 1,3.")
-        rasio_dalam = 0.4
-        if bentuk == "bintang":
-            rasio_dalam = st.slider("Rasio jari-jari dalam bintang", 0.2, 0.8, 0.4, 0.05,
-                                    help="Makin besar, bintang makin 'gemuk' dan soliditas naik.")
-        noise = st.slider("Noise garam-merica (%)", 0.0, 5.0, 0.0, 0.1,
-                          help="Bintik acak; diuji dengan filter luas minimum.")
-        jpg = st.slider("Kualitas JPG (100 = tanpa kompresi)", 5, 100, 100,
-                        help="Kompresi lossy menambah piksel abu-abu di tepi objek.")
+def label_contoh(nama):
+    return f"{nama} ({KETERANGAN[nama]})" if nama in KETERANGAN else nama
 
-    citra = gambar_bentuk(bentuk, r, rotasi, rasio, rasio_dalam)
-    if noise > 0:
-        rng = np.random.default_rng(0)
-        acak = rng.random(citra.shape)
-        citra[acak < noise / 200] = 0
-        citra[acak > 1 - noise / 200] = 255
-    if jpg < 100:
-        data = cv2.imencode(".jpg", citra, [cv2.IMWRITE_JPEG_QUALITY, jpg])[1]
-        citra = cv2.imdecode(data, cv2.IMREAD_GRAYSCALE)
 
+def uji_gambar(p):
+    """Gambar unggahan didahulukan; tanpa unggahan, dipakai gambar contoh yang dipilih."""
+    contoh = daftar_contoh()
+    kiri, kanan = st.columns(2)
     with kanan:
-        seharusnya = BENTUK[bentuk]
-        hasil, _ = deteksi_array(citra, p)
-        nama_bentuk = bentuk.split()[0]
-        if len(hasil) == 1 and hasil[0]["kelas"] == seharusnya == TIDAK_DIKENAL:
-            st.success(f"Benar: {nama_bentuk} bukan salah satu dari 5 kelas program, sehingga "
-                       f"ditolak sebagai **{TIDAK_DIKENAL}** dan tidak menambah hitungan kelas mana pun.")
-        elif len(hasil) == 1 and hasil[0]["kelas"] == seharusnya:
-            st.success(f"Benar: terdeteksi 1 objek **{seharusnya}**.")
-        elif len(hasil) == 1:
-            st.error(f"Salah: terdeteksi **{hasil[0]['kelas']}**, seharusnya **{seharusnya}**.")
-        else:
-            st.error(f"Terdeteksi {len(hasil)} objek, seharusnya 1 objek **{seharusnya}**.")
-        tampilkan_hasil(citra, p, nama_unduh=f"{bentuk.split()[0]}_r{r}_rot{rotasi}.png")
+        berkas = st.file_uploader("Atau unggah gambar sendiri", type=["png", "jpg", "jpeg", "bmp"],
+                                  help="Latar hitam dan objek putih yang terisi penuh.")
+    with kiri:
+        nama = st.selectbox("Pilih gambar contoh", list(contoh), format_func=label_contoh,
+                            disabled=berkas is not None)
+        if berkas is not None:
+            st.caption("Memakai gambar unggahan. Hapus unggahan untuk kembali ke gambar contoh.")
 
+    if berkas is not None:
+        nama = berkas.name
+        citra = cv2.imdecode(np.frombuffer(berkas.getvalue(), np.uint8), cv2.IMREAD_GRAYSCALE)
+        if citra is None:
+            st.error("File tidak bisa dibaca sebagai gambar.")
+            return
+    elif nama is not None:
+        citra = baca_citra(contoh[nama])
+    else:
+        st.info("Belum ada gambar contoh. Unggah gambar untuk mulai.")
+        return
 
-@st.cache_data(show_spinner=False)
-def evaluasi(param_tuple):
-    p = dict(param_tuple)
-    kunci_semua = json.loads((FOLDER_DATASET / "ground_truth.json").read_text(encoding="utf-8"))
-    baris, overlay = [], {}
-    total_objek = total_benar = gambar_benar = 0
-    for nama, kunci in kunci_semua.items():
-        citra = baca_citra(FOLDER_DATASET / nama)
-        hasil, jumlah = deteksi_array(citra, p)
-        sesuai = all(jumlah[k] == kunci[k] for k in KELAS) and jumlah[TIDAK_DIKENAL] == 0
-        gambar_benar += sesuai
-        total_objek += sum(kunci.values())
-        total_benar += sum(min(jumlah[k], kunci[k]) for k in KELAS)
-        baris.append({"Gambar": nama,
-                      **{k: f"{jumlah[k]}/{kunci[k]}" for k in KELAS},
-                      TIDAK_DIKENAL: jumlah[TIDAK_DIKENAL],
-                      "Status": "SESUAI" if sesuai else "TIDAK SESUAI"})
-        overlay[nama] = gambar_overlay(citra, hasil)
-    return baris, overlay, gambar_benar, len(kunci_semua), total_benar, total_objek
+    if float(np.median(citra)) > 127:
+        st.caption("Latar terang terdeteksi, warna dibalik otomatis.")
+        citra = 255 - citra
 
-
-def tab_evaluasi(p):
-    baris, overlay, g_benar, g_total, o_benar, o_total = evaluasi(tuple(sorted(p.items())))
-    a, b = st.columns(2)
-    a.metric("Gambar dengan hasil sesuai", f"{g_benar}/{g_total}", border=True)
-    b.metric("Objek terhitung benar", f"{o_benar}/{o_total} ({100 * o_benar / o_total:.1f}%)",
-             border=True)
-    st.caption("Format sel: terdeteksi/seharusnya. Sama dengan keluaran `python evaluate.py`.")
-    st.dataframe(baris, hide_index=True)
-
-    st.subheader("Gambar hasil")
-    kolom = st.columns(2)
-    for i, (nama, img) in enumerate(overlay.items()):
-        kolom[i % 2].image(img, caption=nama, channels="BGR", width="stretch")
-
-
-@st.cache_data(show_spinner=False)
-def uji_ukuran(param_tuple):
-    p = dict(param_tuple)
-    baris = []
-    for r in UKURAN:
-        sel = {"r (px)": r}
-        for kelas in KELAS:
-            benar = 0
-            for rot in ROTASI:
-                hasil, _ = deteksi_array(gambar_satu(kelas, r, rot), p)
-                benar += len(hasil) == 1 and hasil[0]["kelas"] == kelas
-            sel[kelas] = f"{benar}/{len(ROTASI)}"
-        baris.append(sel)
-    return baris
-
-
-def tab_uji_batas(p):
-    st.subheader("A. Akurasi berdasarkan ukuran objek")
-    st.caption(f"Setiap sel = jumlah benar dari {len(ROTASI)} sudut rotasi "
-               f"({', '.join(map(str, ROTASI))}°). r = jari-jari lingkaran luar; "
-               "sisi kotak = 1,6 r. Nilai 0 bisa berarti objek terbuang oleh filter luas minimum.")
-    st.dataframe(uji_ukuran(tuple(sorted(p.items()))), hide_index=True)
-
-    st.subheader("B. Kasus di luar asumsi")
-    img, nama_kasus = gambar_kasus_khusus()
-    st.caption("Isi gambar, kiri ke kanan: " + "; ".join(nama_kasus))
-    hasil, _ = deteksi_array(img, p)
-    st.image(gambar_overlay(img, hasil), channels="BGR", width="stretch")
-    st.markdown(f"Objek terdeteksi: **{len(hasil)}** (seharusnya 5 bentuk fisik). "
-                "Dua lingkaran yang bersentuhan terhitung sebagai satu objek.")
-    st.dataframe(tabel_fitur(hasil), hide_index=True)
-
-
-def tab_cara_kerja(p):
-    st.markdown(f"""
-**Alur sistem**
-
-1. **Binarisasi**: piksel > {p['ambang_biner']} menjadi objek (putih), sisanya latar.2. **Pemisahan objek**: kontur eksternal (`cv2.findContours`); objek dengan luas
-   < {p['luas_minimum']} px dibuang sebagai noise.
-3. **Ekstraksi fitur**
-   - **Verteks (V)**: jumlah titik `approxPolyDP` dengan ε = {p['rasio_epsilon']:.3f} × keliling
-   - **Soliditas (S)** = luas ÷ luas convex hull
-   - **Sirkularitas (C)** = 4π × luas ÷ keliling²
-   - **Rasio aspek (AR)** = √(λ₁/λ₂), eigenvalue matriks kovarians koordinat piksel (KLT)
-4. **Klasifikasi berbasis aturan**, dicek berurutan:
-""")
-    aturan = [
-        (f"jika S < {p['soliditas_bintang']:.2f}", "bintang"),
-        ("jika V == 3", "segitiga"),
-        ("jika V == 4", f"kotak (AR < {p['rasio_persegi']:.2f}: persegi, "
-                        "selain itu: persegi panjang)"),
-        ("jika V == 5", "segilima"),
-        (f"jika V >= {p['verteks_lingkaran']} dan C >= {p['sirkularitas_lingkaran']:.2f} "
-         f"dan AR < {p['rasio_lingkaran']:.2f}", "lingkaran"),
-        ("selain itu", "tidak dikenal"),
-    ]
-    st.code("\n".join(f"{syarat:<46} → {kelas}" for syarat, kelas in aturan), language=None)
-    st.markdown("5. **Output**: jumlah tiap bentuk dengan format soal dan gambar overlay berlabel.")
+    tampilkan_hasil(citra, p, f"{Path(nama).stem}_hasil.png")
 
 
 # ---------------------------------------------------------------- utama
@@ -452,19 +250,7 @@ def main():
     st.caption("Klasifikasi berbasis aturan, tanpa machine learning. Kelas: lingkaran, segitiga, "
                "kotak, bintang, segilima. Bentuk lain dilaporkan sebagai *tidak dikenal*.")
 
-    p = panel_parameter()
-
-    tabs = st.tabs(["Uji gambar", "Buat bentuk", "Evaluasi dataset", "Uji batas", "Cara kerja"])
-    with tabs[0]:
-        tab_uji_gambar(p)
-    with tabs[1]:
-        tab_buat_bentuk(p)
-    with tabs[2]:
-        tab_evaluasi(p)
-    with tabs[3]:
-        tab_uji_batas(p)
-    with tabs[4]:
-        tab_cara_kerja(p)
+    uji_gambar(panel_parameter())
 
 
 main()

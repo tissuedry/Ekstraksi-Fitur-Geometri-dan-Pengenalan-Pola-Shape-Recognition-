@@ -5,8 +5,7 @@ uji_02.png       0/0     3/3     2/2     0/0     0/0         0  SESUAI
 uji_03.png       1/1     1/1     2/2     1/1     1/1         0  SESUAI
 uji_04.png       3/3     2/2     3/3     2/2     2/2         0  SESUAI
 uji_05.png       0/0     0/0     0/0     1/1     0/0         0  SESUAI
-uji_06.jpg       1/1     1/1     2/2     1/1     1/1         0  SESUAI
 
 Format sel: terdeteksi/seharusnya
-Gambar dengan hasil sesuai : 6/6
-Objek terhitung benar      : 35/35 (100.0%)
+Gambar dengan hasil sesuai : 5/5
+Objek terhitung benar      : 29/29 (100.0%)

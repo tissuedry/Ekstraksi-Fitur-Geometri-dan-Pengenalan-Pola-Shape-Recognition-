@@ -105,9 +105,6 @@ DATASET = {
     ]),
 }
 
-# 6. Salinan uji_03 dalam format JPG kualitas rendah (kompresi lossy)
-SALINAN_JPG = ("uji_03.png", "uji_06.jpg", 25)
-
 
 def buat_gambar(ukuran, bentuk_list):
     lebar, tinggi = ukuran
@@ -137,12 +134,6 @@ def main():
         hitung = Counter(kelas for kelas, _ in bentuk_list)
         kunci[nama] = {k: hitung.get(k, 0) for k in KELAS}
         print(f"Dibuat {nama:<12} {len(bentuk_list):>2} objek")
-
-    sumber, tujuan, kualitas = SALINAN_JPG
-    img = cv2.imread(str(FOLDER_DATASET / sumber), cv2.IMREAD_GRAYSCALE)
-    cv2.imwrite(str(FOLDER_DATASET / tujuan), img, [cv2.IMWRITE_JPEG_QUALITY, kualitas])
-    kunci[tujuan] = dict(kunci[sumber])
-    print(f"Dibuat {tujuan:<12} salinan {sumber}, JPG kualitas {kualitas}")
 
     with open(FOLDER_DATASET / "ground_truth.json", "w", encoding="utf-8") as f:
         json.dump(kunci, f, indent=2)

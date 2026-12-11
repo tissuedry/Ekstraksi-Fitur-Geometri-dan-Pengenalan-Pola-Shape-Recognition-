@@ -13,9 +13,8 @@ A. Akurasi berdasarkan ukuran objek (benar / 6 rotasi)
    (sel kosong 0/6 dapat berarti objek terbuang oleh filter luas minimum 30 px)
 
 B. Kasus di luar asumsi (lihat output/kasus_khusus_hasil.png)
-   Isi gambar: segienam (di luar 5 kelas); elips 2:1 (di luar 5 kelas); dua lingkaran bersentuhan; segitiga sangat tumpul (~160 derajat)
-   Jumlah objek terdeteksi: 4 (seharusnya 5 bentuk fisik)
+   Isi gambar: segienam (di luar 5 kelas); elips 2:1 (di luar 5 kelas); segitiga sangat tumpul (~160 derajat)
+   Jumlah objek terdeteksi: 3 (seharusnya 3)
    1. tidak dikenal  V=6   S=0.99 C=0.82 AR=1.01
    2. tidak dikenal  V=8   S=0.99 C=0.76 AR=1.99
-   3. tidak dikenal  V=9   S=0.87 C=0.50 AR=2.22
-   4. segitiga       V=3   S=0.95 C=0.13 AR=9.69
+   3. segitiga       V=3   S=0.95 C=0.13 AR=9.69

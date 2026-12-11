@@ -1,7 +1,7 @@
 """Uji batas kemampuan program, sebagai bahan bagian "analisis kegagalan" di laporan.
 
 Bagian A: akurasi per ukuran objek (radius 3-20 px, 6 sudut rotasi per ukuran).
-Bagian B: kasus di luar asumsi (segienam, elips, objek bersentuhan, segitiga sangat tumpul).
+Bagian B: kasus di luar asumsi (segienam, elips, segitiga sangat tumpul).
 
 Jalankan:
     python uji_batas.py
@@ -68,8 +68,6 @@ def gambar_kasus_khusus():
     kasus = [
         ("segienam (di luar 5 kelas)", lambda: isi_poligon(img, poligon_beraturan(100, 130, 70, 6))),
         ("elips 2:1 (di luar 5 kelas)", lambda: cv2.ellipse(img, (300, 130), (90, 45), 0, 0, 360, 255, -1)),
-        ("dua lingkaran bersentuhan", lambda: (cv2.circle(img, (480, 130), 50, 255, -1),
-                                               cv2.circle(img, (579, 130), 50, 255, -1))),
         ("segitiga sangat tumpul (~160 derajat)",
          lambda: isi_poligon(img, [(680, 170), (880, 170), (760, 152)])),
     ]
@@ -85,7 +83,7 @@ def bagian_b(tulis):
     tulis("")
     tulis("B. Kasus di luar asumsi (lihat output/kasus_khusus_hasil.png)")
     tulis("   Isi gambar: " + "; ".join(nama_kasus))
-    tulis(f"   Jumlah objek terdeteksi: {len(hasil)} (seharusnya 5 bentuk fisik)")
+    tulis(f"   Jumlah objek terdeteksi: {len(hasil)} (seharusnya {len(nama_kasus)})")
     for obj in hasil:
         f = obj["fitur"]
         tulis(f"   {obj['no']}. {obj['kelas']:<14} V={f['verteks']:<3} S={f['soliditas']:.2f} "
