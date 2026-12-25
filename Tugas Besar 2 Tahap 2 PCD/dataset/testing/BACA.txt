@@ -1,0 +1,1 @@
+Letakkan 10 foto testing di sini, dengan nama sesuai dataset/ground_truth.json.

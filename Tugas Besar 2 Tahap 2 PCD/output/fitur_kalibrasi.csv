@@ -1,0 +1,16 @@
+file,kelas,rasio_aspek,soliditas,rasio_lubang,jumlah_lubang,sirkularitas,extent,eksentrisitas
+clip_1.jpg,clip,3.414,0.987,0.486,2,0.579,0.91,0.956
+clip_2.jpg,clip,3.428,0.98,0.474,2,0.556,0.895,0.956
+clip_3.jpg,clip,3.447,0.984,0.483,2,0.572,0.897,0.957
+isi_hekter_1.jpg,isi_hekter,2.775,0.989,0.0,0,0.604,0.983,0.933
+isi_hekter_2.jpg,isi_hekter,2.772,0.987,0.0,0,0.582,0.979,0.933
+isi_hekter_3.jpg,isi_hekter,2.743,0.99,0.0,0,0.614,0.976,0.931
+push_pin_1.jpg,push_pin,3.209,0.47,0.0,0,0.191,0.333,0.95
+push_pin_2.jpg,push_pin,3.262,0.451,0.0,0,0.182,0.318,0.952
+push_pin_3.jpg,push_pin,3.158,0.453,0.0,0,0.186,0.321,0.949
+spidol_1.jpg,spidol,10.309,0.936,0.0,0,0.214,0.86,0.995
+spidol_2.jpg,spidol,10.04,0.924,0.0,0,0.187,0.84,0.995
+spidol_3.jpg,spidol,9.559,0.955,0.0,0,0.231,0.849,0.995
+stabilo_1.jpg,stabilo,4.256,0.992,0.0,0,0.482,0.9,0.972
+stabilo_2.jpg,stabilo,3.503,0.987,0.0,0,0.502,0.882,0.958
+stabilo_3.jpg,stabilo,4.252,0.994,0.0,0,0.487,0.908,0.972
