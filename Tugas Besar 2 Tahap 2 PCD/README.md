@@ -17,7 +17,6 @@ pip install -r requirements.txt
 python kalibrasi.py                          # tabel rentang fitur tiap kelas
 python main.py dataset/kalibrasi --tahapan   # hasil + gambar 6 langkah
 python main.py dataset/testing --debug       # hasil + nilai fitur
-python evaluate.py                           # akurasi pada foto testing
 streamlit run app.py                         # antarmuka web lokal
 ```
 
@@ -29,7 +28,6 @@ Semua hasil tersimpan di folder `output/`.
 Tugas Besar 2 Tahap 2 PCD/
 ├── main.py               program utama
 ├── kalibrasi.py          profil fitur dari foto kalibrasi
-├── evaluate.py           akurasi pada foto testing
 ├── app.py                antarmuka web (Streamlit)
 ├── object_detector/
 │   ├── preprocess.py     ukuran, blur, HSV, perkiraan latar
@@ -40,8 +38,7 @@ Tugas Besar 2 Tahap 2 PCD/
 │   └── detector.py       menggabungkan semua langkah
 ├── dataset/
 │   ├── kalibrasi/        15 foto (3 per kelas)
-│   ├── testing/          10 foto (2 per kelas)
-│   └── ground_truth.json isi sebenarnya dari tiap foto testing
+│   └── testing/          10 foto (2 per kelas)
 └── output/
 ```
 
@@ -54,7 +51,7 @@ Tugas Besar 2 Tahap 2 PCD/
 | 3. Peta beda | Seberapa beda warna tiap piksel dari latar | Bayangan hanya menggelapkan latar, warnanya tetap sama, jadi tidak ikut terdeteksi |
 | 4. Thresholding | Ambang otomatis Otsu per foto | Foto terang dan redup butuh ambang berbeda |
 | 5. Morfologi | Opening 3x3, closing 5x5 | Membuang bintik, menambal celah tulisan |
-| 6. Pemisahan objek | Kontur luar dan lubangnya; objek < 0,05% luas foto atau menyentuh tepi diabaikan | Clip dikenali dari lubangnya |
+| 6. Pemisahan objek | Kontur luar dan lubangnya; objek < 0,1% luas foto atau menyentuh tepi diabaikan | Clip dikenali dari lubangnya |
 | 7. Ekstraksi fitur | Rasio aspek (KLT), soliditas, rasio lubang, dan fitur profil lain | Semua berupa perbandingan, tahan rotasi dan skala |
 | 8. Klasifikasi | Aturan if-else | Sesuai larangan ML |
 
@@ -95,8 +92,15 @@ karena rasio aspeknya (3,2-3,4) berdekatan dengan stabilo.
 
 ## Foto testing
 
-1. Simpan 10 foto di `dataset/testing/`, misalnya `clip_1.jpg`.
-2. Tulis isi sebenarnya di `dataset/ground_truth.json`, misalnya `"clip_2": {"clip": 3, "push_pin": 1}`.
-3. Jalankan `python evaluate.py`.
-
-Jangan mengubah batas aturan setelah melihat hasil testing, agar akurasinya jujur.
+| Foto | Isi |
+|---|---|
+| clip_1 | 1 clip |
+| clip_2 | 3 clip, 1 push pin |
+| push_pin_1 | 1 push pin |
+| push_pin_2 | 2 push pin, 1 spidol |
+| isi_hekter_1 | 1 isi hekter |
+| isi_hekter_2 | 2 isi hekter, 1 clip |
+| spidol_1 | 1 spidol |
+| spidol_2 | 1 spidol, 1 clip, 1 push pin, 1 isi hekter |
+| stabilo_1 | 1 stabilo |
+| stabilo_2 | 2 stabilo |

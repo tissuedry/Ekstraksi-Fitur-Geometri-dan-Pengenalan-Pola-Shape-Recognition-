@@ -12,7 +12,7 @@ BATAS_GELAP = 0.40             # latar netral: harus > 40% lebih gelap agar buka
 AMBANG_MIN, AMBANG_MAKS = 30, 60   # pengaman untuk ambang Otsu
 KERNEL_OPENING = 3
 KERNEL_CLOSING = 5
-LUAS_MINIMUM = 0.001          # 0.05% luas foto; lebih kecil dianggap noise
+LUAS_MINIMUM = 0.001          # 0.1% luas foto; lebih kecil dianggap noise
 
 
 def peta_beda(H, S, V, latar):

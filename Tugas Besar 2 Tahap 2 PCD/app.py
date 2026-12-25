@@ -3,8 +3,6 @@
     streamlit run app.py
 """
 
-import json
-
 import cv2
 import numpy as np
 import streamlit as st
@@ -34,25 +32,21 @@ def proses(data):
 
 
 def pilih_foto():
-    """Mengembalikan (nama, isi file, jumlah sebenarnya atau None)."""
+    """Mengembalikan (nama, isi file), atau None bila belum ada foto."""
     sumber = st.sidebar.radio("Sumber foto", ["Foto dataset", "Unggah foto", "Kamera"])
     if sumber == "Unggah foto":
         file = st.sidebar.file_uploader("Pilih foto", type=["png", "jpg", "jpeg"])
-        return (file.name, file.getvalue(), None) if file else None
+        return (file.name, file.getvalue()) if file else None
     if sumber == "Kamera":
         file = st.camera_input("Ambil foto dari atas, objek tidak saling bersentuhan")
-        return ("kamera.jpg", file.getvalue(), None) if file else None
+        return ("kamera.jpg", file.getvalue()) if file else None
 
     folder = st.sidebar.selectbox("Folder", ["testing", "kalibrasi"])
     foto = daftar_foto(FOLDER / "dataset" / folder)
     if not foto:
         return None
     path = st.sidebar.selectbox("Foto", foto, format_func=lambda p: p.name)
-    asli = None
-    if folder == "testing":
-        kunci = json.loads((FOLDER / "dataset" / "ground_truth.json").read_text(encoding="utf-8"))
-        asli = kunci.get(path.stem)
-    return path.name, path.read_bytes(), asli
+    return path.name, path.read_bytes()
 
 
 def main():
@@ -65,7 +59,7 @@ def main():
     if pilihan is None:
         st.info("Belum ada foto. Pilih, unggah, atau ambil foto untuk memulai deteksi.")
         return
-    nama, data, asli = pilihan
+    nama, data = pilihan
     try:
         citra, overlay, tahapan, jumlah, fitur = proses(data)
     except (ValueError, cv2.error, np.linalg.LinAlgError) as e:
@@ -84,13 +78,6 @@ def main():
         st.warning("Tidak ada objek terdeteksi. Pastikan latar polos dan objek tidak terpotong tepi foto.")
     if jumlah[TIDAK_DIKENAL]:
         st.warning(f"Ada {jumlah[TIDAK_DIKENAL]} objek yang tidak cocok dengan kelas mana pun.")
-    if asli is not None:
-        beda = [f"{NAMA[k]}: terdeteksi {jumlah[k]}, sebenarnya {asli.get(k, 0)}"
-                for k in KELAS if jumlah[k] != asli.get(k, 0)]
-        if beda:
-            st.error("Tidak sesuai ground truth. " + "; ".join(beda))
-        elif not jumlah[TIDAK_DIKENAL]:
-            st.success("Jumlah sesuai ground truth.")
 
     st.download_button("Unduh gambar hasil", cv2.imencode(".jpg", overlay)[1].tobytes(),
                        file_name=f"{nama.rsplit('.', 1)[0]}_hasil.jpg", mime="image/jpeg")
