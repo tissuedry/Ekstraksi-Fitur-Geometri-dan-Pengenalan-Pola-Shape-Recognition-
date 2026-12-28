@@ -1,3 +1,5 @@
-opencv-python>=4.5
+# Linux (Streamlit Cloud) tidak punya library grafis, jadi memakai versi headless.
+opencv-python-headless>=4.5; sys_platform == "linux"
+opencv-python>=4.5; sys_platform != "linux"
 numpy>=1.21
 streamlit>=1.50
