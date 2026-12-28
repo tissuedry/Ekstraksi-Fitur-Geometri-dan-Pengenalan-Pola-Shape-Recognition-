@@ -6,8 +6,7 @@ Jalankan:
 Pilih gambar contoh (dataset/ dan contoh_uji/) atau unggah gambar sendiri. Hasilnya ditampilkan
 lengkap dengan nilai fitur dan alasan klasifikasi setiap objek.
 
-Semua ambang bisa diubah di panel kiri tanpa mengubah kode. Nilai bawaannya
-adalah konstanta di shape_detector/*.py.
+Semua ambang memakai konstanta di shape_detector/*.py.
 """
 
 from pathlib import Path
@@ -27,54 +26,6 @@ FOLDER_DATASET = FOLDER_PROYEK / "dataset"
 FOLDER_CONTOH = FOLDER_PROYEK / "contoh_uji"
 EKSTENSI = {".png", ".jpg", ".jpeg", ".bmp"}
 SEMUA_KELAS = KELAS + [TIDAK_DIKENAL]
-
-# (kunci, label, min, maks, langkah, penjelasan)
-SLIDER = [
-    ("ambang_biner", "Ambang binarisasi", 1, 254, 1,
-     "Piksel > ambang menjadi objek (putih)."),
-    ("luas_minimum", "Luas minimum objek (px)", 0, 500, 5,
-     "Objek lebih kecil dianggap noise dan dibuang."),
-    ("rasio_epsilon", "ε penyederhanaan kontur (× keliling)", 0.005, 0.100, 0.005,
-     "Makin besar, makin sedikit verteks yang tersisa."),
-    ("soliditas_bintang", "Soliditas di bawah ini → bintang", 0.30, 0.95, 0.01,
-     "Bintang ±0,5; bentuk cembung ±1."),
-    ("sirkularitas_lingkaran", "Sirkularitas minimum lingkaran", 0.50, 1.00, 0.01,
-     "Lingkaran digital bernilai 0,76–0,91."),
-    ("verteks_lingkaran", "Verteks minimum lingkaran", 5, 15, 1,
-     "Mencegah segienam (6 verteks) terbaca lingkaran."),
-    ("rasio_lingkaran", "Rasio aspek maksimum lingkaran", 1.00, 2.00, 0.01,
-     "Mencegah elips/oval terbaca lingkaran."),
-    ("rasio_persegi", "Batas persegi vs persegi panjang", 1.00, 2.00, 0.01,
-     "Rasio aspek di bawah ini → persegi."),
-]
-
-
-# ---------------------------------------------------------------- panel kiri
-
-def kembalikan_bawaan():
-    for kunci, *_ in SLIDER:
-        st.session_state[f"p_{kunci}"] = PARAM_BAWAAN[kunci]
-
-
-def panel_parameter():
-    for kunci, *_ in SLIDER:
-        st.session_state.setdefault(f"p_{kunci}", PARAM_BAWAAN[kunci])
-
-    with st.sidebar:
-        st.header("Parameter ambang")
-        st.caption("Setiap perubahan langsung dihitung ulang.")
-        for kunci, label, lo, hi, langkah, bantuan in SLIDER:
-            st.slider(label, lo, hi, step=langkah, help=bantuan, key=f"p_{kunci}")
-        st.button("Kembalikan nilai bawaan", on_click=kembalikan_bawaan, width="stretch")
-
-        p = {kunci: st.session_state[f"p_{kunci}"] for kunci, *_ in SLIDER}
-        berubah = [k for k in p if p[k] != PARAM_BAWAAN[k]]
-        if berubah:
-            st.warning(f"{len(berubah)} ambang berbeda dari nilai di kode. "
-                       "Hasil di laporan memakai nilai bawaan.")
-        else:
-            st.success("Semua ambang sama dengan nilai di kode.")
-    return p
 
 
 # ---------------------------------------------------------------- bantuan tampilan
@@ -162,7 +113,7 @@ def tampilkan_hasil(citra_gray, p, nama_unduh="hasil.png"):
 
     if not hasil:
         st.info("Tidak ada objek terdeteksi. Pastikan latar hitam dan objek putih, "
-                "atau turunkan luas minimum.")
+                "dan objeknya tidak terlalu kecil.")
         return
 
     st.subheader("Nilai fitur setiap objek")
@@ -250,7 +201,7 @@ def main():
     st.caption("Klasifikasi berbasis aturan, tanpa machine learning. Kelas: lingkaran, segitiga, "
                "kotak, bintang, segilima. Bentuk lain dilaporkan sebagai *tidak dikenal*.")
 
-    uji_gambar(panel_parameter())
+    uji_gambar(PARAM_BAWAAN)
 
 
 main()
