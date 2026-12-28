@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 import streamlit as st
 
-from shape_detector import KELAS, format_output
+from shape_detector import format_output
 from shape_detector.classifier import TIDAK_DIKENAL
 from shape_detector.detector import PARAM_BAWAAN, deteksi_array
 from shape_detector.preprocess import baca_citra, binarisasi
@@ -25,7 +25,6 @@ FOLDER_PROYEK = Path(__file__).resolve().parent
 FOLDER_DATASET = FOLDER_PROYEK / "dataset"
 FOLDER_CONTOH = FOLDER_PROYEK / "contoh_uji"
 EKSTENSI = {".png", ".jpg", ".jpeg", ".bmp"}
-SEMUA_KELAS = KELAS + [TIDAK_DIKENAL]
 
 
 # ---------------------------------------------------------------- bantuan tampilan
@@ -84,11 +83,7 @@ def potong(citra, kontur, pad=12):
     return citra[max(0, y - pad):min(tinggi, y + h + pad), max(0, x - pad):min(lebar, x + w + pad)]
 
 
-def ke_png(citra):
-    return cv2.imencode(".png", citra)[1].tobytes()
-
-
-def tampilkan_hasil(citra_gray, p, nama_unduh="hasil.png"):
+def tampilkan_hasil(citra_gray, p):
     """Menjalankan deteksi dan menampilkan semua hasilnya."""
     biner = binarisasi(citra_gray, p["ambang_biner"])
     hasil, jumlah = deteksi_array(citra_gray, p)
@@ -101,15 +96,10 @@ def tampilkan_hasil(citra_gray, p, nama_unduh="hasil.png"):
     k2.image(biner, caption=f"2. Binarisasi (ambang {p['ambang_biner']})", width="stretch")
     k3.image(terisi, caption="3. Objek yang dibaca program", width="stretch")
     k4.image(overlay, caption="4. Hasil deteksi", channels="BGR", width="stretch")
-    st.caption("Gambar 3 adalah bidang yang dipakai untuk menghitung fitur. Jika sebuah garis tepi "
-               "di sana hanya tampak sebagai garis tipis (tidak terisi), garisnya belum tertutup "
-               "rapat: sambung celahnya di MS Paint lalu uji lagi.")
 
     st.code(format_output(jumlah), language=None)
-
-    kolom = st.columns(len(SEMUA_KELAS))
-    for kol, k in zip(kolom, SEMUA_KELAS):
-        kol.metric(k, jumlah[k], border=True)
+    if jumlah[TIDAK_DIKENAL]:
+        st.caption(f"Objek tidak dikenal: {jumlah[TIDAK_DIKENAL]}")
 
     if not hasil:
         st.info("Tidak ada objek terdeteksi. Pastikan latar hitam dan objek putih, "
@@ -119,7 +109,7 @@ def tampilkan_hasil(citra_gray, p, nama_unduh="hasil.png"):
     st.subheader("Nilai fitur setiap objek")
     st.dataframe(tabel_fitur(hasil), hide_index=True)
 
-    with st.expander("Alasan klasifikasi per objek", expanded=len(hasil) <= 2):
+    with st.expander("Alasan klasifikasi per objek", expanded=False):
         st.caption("Aturan dicek dari atas; aturan pertama yang terpenuhi menentukan kelas.")
         for obj in hasil:
             kiri, kanan = st.columns([1, 4])
@@ -129,9 +119,6 @@ def tampilkan_hasil(citra_gray, p, nama_unduh="hasil.png"):
                 label = obj["kelas"] + (f" ({obj['keterangan']})" if obj["keterangan"] else "")
                 st.markdown(f"**Objek {obj['no']} → {label}**")
                 st.dataframe(jejak_aturan(obj, p), hide_index=True)
-
-    st.download_button("Unduh gambar hasil (PNG)", ke_png(overlay),
-                       file_name=nama_unduh, mime="image/png")
 
 
 # ---------------------------------------------------------------- uji gambar
@@ -175,7 +162,6 @@ def uji_gambar(p):
             st.caption("Memakai gambar unggahan. Hapus unggahan untuk kembali ke gambar contoh.")
 
     if berkas is not None:
-        nama = berkas.name
         citra = cv2.imdecode(np.frombuffer(berkas.getvalue(), np.uint8), cv2.IMREAD_GRAYSCALE)
         if citra is None:
             st.error("File tidak bisa dibaca sebagai gambar.")
@@ -190,7 +176,7 @@ def uji_gambar(p):
         st.caption("Latar terang terdeteksi, warna dibalik otomatis.")
         citra = 255 - citra
 
-    tampilkan_hasil(citra, p, f"{Path(nama).stem}_hasil.png")
+    tampilkan_hasil(citra, p)
 
 
 # ---------------------------------------------------------------- utama
